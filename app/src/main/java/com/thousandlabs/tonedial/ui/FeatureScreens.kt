@@ -119,6 +119,10 @@ fun FeatureSettings() {
     SettingSwitch(Icons.Outlined.Timer, "Recalage automatique des paroles", "Les paroles téléchargées sont recalées sur votre fichier : version la plus proche en durée, intro plus longue ou plus courte détectée à l'écoute du son.", sync) {
         Features.lyricsAutoSync.set(it)
     }
+    val audio by Features.lyricsAudioEstimate.state.collectAsStateWithLifecycle()
+    SettingSwitch(Icons.Outlined.GraphicEq, "Minutage estimé d'après le son", "Paroles sans aucune version minutée en ligne : Tone Dial repère la partie chantée du fichier et y répartit les lignes. Approximatif, marqué « à vérifier ».", audio) {
+        Features.lyricsAudioEstimate.set(it)
+    }
     val tr by Features.translate.state.collectAsStateWithLifecycle()
     SettingSwitch(Icons.Outlined.Translate, "Traduction des paroles", "Bouton « Traduire en français » sous les paroles. La traduction est gardée sur le téléphone.", tr) {
         Features.translate.set(it)

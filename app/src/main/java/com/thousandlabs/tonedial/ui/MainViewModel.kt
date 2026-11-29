@@ -1113,9 +1113,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     com.thousandlabs.tonedial.data.LyricsAlign.transfer(plain, it)
                 }
             }
+            // rien d'utilisable en ligne : minutage estimé d'après le son du fichier (à vérifier)
+            val estimated = if (result == null && com.thousandlabs.tonedial.data.Features.lyricsAudioEstimate.on) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    val env = runCatching { com.thousandlabs.tonedial.data.LyricsSync.envelope(ctx, song.uri) }.getOrNull()
+                    com.thousandlabs.tonedial.data.LyricsAlign.fromAudio(plain, env, com.thousandlabs.tonedial.data.LyricsSync.WINDOW_MS, song.duration)
+                }
+            } else null
             _lyricsTiming.value = false
             // l'utilisateur a changé les paroles entre-temps : on ne touche à rien
             if (UserStore.customLyrics(song.id) != before) return@launch
+            if (estimated != null) {
+                saveLyrics(
+                    song, estimated,
+                    "Minutage estimé d'après le son : vérifiez et recalez si besoin",
+                    autoTime = false,
+                    unsure = true,
+                )
+                return@launch
+            }
             if (result == null) {
                 _messages.tryEmit(
                     if (reference == null) "Aucun minutage trouvé en ligne (ou pas de connexion) : utilisez « Synchroniser à la main »"

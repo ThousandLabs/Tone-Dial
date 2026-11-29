@@ -122,6 +122,29 @@ object LyricsAlign {
     }
 
     /**
+     * Minutage estimé à partir du son, quand aucune version minutée n'existe en ligne.
+     * On repère le début et la fin de la partie chantée (volume du fichier), puis on répartit
+     * les lignes entre les deux selon leur nombre de syllabes. Résultat approximatif, à vérifier :
+     * il sert de point de départ, que « Cette ligne commence maintenant » permet d'affiner.
+     */
+    fun fromAudio(plain: String, env: FloatArray?, windowMs: Int, durationMs: Long): String? {
+        val lines = plain.replace("\r\n", "\n").replace('\r', '\n').split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+        if (lines.size < 2 || env == null || env.size < 50 || durationMs <= 0) return null
+        val p = LyricsSync.profile(env, windowMs, durationMs)
+        val start = p.startQuietMs.coerceIn(0L, durationMs / 2)
+        val end = (durationMs - p.endQuietMs).coerceIn(start + 5000, durationMs)
+        val weights = lines.map { l -> l.split(' ').filter { it.isNotBlank() }.sumOf { LyricsWords.syllables(it) }.toDouble() + 1.5 }
+        val total = weights.sum()
+        var acc = 0.0
+        val times = LongArray(lines.size)
+        for (k in lines.indices) {
+            times[k] = start + ((end - start) * acc / total).toLong()
+            acc += weights[k]
+        }
+        return lines.indices.joinToString("\n") { LyricsTiming.format(times[it]) + lines[it] }
+    }
+
+    /**
      * Synchronisation à la main : `stamps` contient l'heure des premières lignes.
      * Les lignes restantes sont réparties entre la dernière heure notée et la fin du morceau.
      */

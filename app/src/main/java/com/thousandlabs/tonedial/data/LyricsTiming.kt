@@ -19,7 +19,30 @@ object LyricsTiming {
     /** Reconstruit un texte .lrc à partir de paroles déjà lues (fichier, LRCLIB…). */
     fun toLrc(lyrics: Lyrics): String =
         if (!lyrics.synced) lyrics.plainText
-        else lyrics.lines.joinToString("\n") { l -> format(l.timeMs ?: 0L) + l.text }
+        else lyrics.lines.joinToString("\n") { l -> format(l.timeMs ?: 0L) + withWordTags(l) }
+
+    /** Remet les heures de chaque mot (format enrichi « <01:23.45>mot ») pour ne pas les perdre. */
+    private fun withWordTags(l: LyricLine): String {
+        val words = l.wordTimes ?: return l.text
+        val sb = StringBuilder()
+        var last = 0
+        words.sortedBy { it.second }.forEach { (t, i) ->
+            val at = i.coerceIn(last, l.text.length)
+            sb.append(l.text, last, at)
+            sb.append(format(t).replace('[', '<').replace(']', '>'))
+            last = at
+        }
+        sb.append(l.text.substring(last))
+        return sb.toString()
+    }
+
+    private val wordTag = Regex("""<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>""")
+
+    private fun shiftWordTags(rest: String, deltaMs: Long): String = wordTag.replace(rest) { m ->
+        val frac = m.groupValues[3].let { f -> if (f.isEmpty()) 0L else f.padEnd(3, '0').take(3).toLong() }
+        val t = m.groupValues[1].toLong() * 60_000 + m.groupValues[2].toLong() * 1000 + frac
+        format(t + deltaMs).replace('[', '<').replace(']', '>')
+    }
 
     /** Heure de chaque ligne minutée du texte (null pour les lignes sans minutage). */
     private fun times(text: String): List<Long?> =
@@ -39,7 +62,7 @@ object LyricsTiming {
             if (timedIndex < fromLine) return@joinToString line
             val frac = m.groupValues[3].let { f -> if (f.isEmpty()) 0L else f.padEnd(3, '0').take(3).toLong() }
             val t = m.groupValues[1].toLong() * 60_000 + m.groupValues[2].toLong() * 1000 + frac
-            format(t + deltaMs) + line.substring(m.range.last + 1)
+            format(t + deltaMs) + shiftWordTags(line.substring(m.range.last + 1), deltaMs)
         }
     }
 
