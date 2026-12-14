@@ -76,6 +76,15 @@ object UserStore {
     }
 
     // ---------- Statistiques d'écoute ----------
+    /** Titre qui commence : il remonte dans « Écoutés récemment », sans compter comme une écoute. */
+    fun markStarted(id: Long) {
+        val last = _lastPlayed.value.toMutableMap()
+        last[id] = System.currentTimeMillis()
+        _lastPlayed.value = last
+        prefs.edit().putString("last_played", JSONObject(last.mapKeys { it.key.toString() }).toString()).apply()
+    }
+
+    /** Écoute comptée (titre réellement écouté, voir ListenTracker). */
     fun recordPlay(id: Long) {
         ListenStats.recordPlay(id)
         val counts = _playCounts.value.toMutableMap()

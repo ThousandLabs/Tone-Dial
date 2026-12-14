@@ -348,6 +348,8 @@ private val guide = listOf(
         listOf(
             "Menu > Statistiques d'écoute : temps d'écoute, nombre d'écoutes et jours actifs sur 7 jours, 30 jours ou depuis toujours.",
             "Un graphique montre l'écoute jour par jour, suivi de vos 10 titres et 5 artistes préférés. Appuyez sur un titre pour le lancer.",
+            "Une écoute compte quand le titre a vraiment été écouté : 30 secondes, ou la moitié d'un titre de moins d'une minute. Passer des titres rapidement ne compte pas. Une répétition du même titre compte à nouveau.",
+            "Le temps d'écoute est le temps réellement joué : les pauses, le chargement et les avances rapides ne comptent pas.",
         ),
     ),
     GuideSection(

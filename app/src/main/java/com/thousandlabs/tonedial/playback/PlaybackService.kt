@@ -58,24 +58,19 @@ class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private val handler = Handler(Looper.getMainLooper())
 
-    private var lastTick = 0L
+    private val listens = ListenTracker()
     private var crossfade: Crossfade? = null
     private var shake: ShakeControl? = null
 
-    /** Toutes les 10 secondes : position de reprise et temps d'écoute pour les statistiques. */
+    /** Toutes les 5 secondes : position de reprise et temps d'écoute pour les statistiques. */
     private val saveLoop = object : Runnable {
         override fun run() {
-            val now = android.os.SystemClock.elapsedRealtime()
             if (::player.isInitialized && player.isPlaying) {
                 UserStore.savePosition(playPosition(), player.currentPosition)
-                val id = player.currentMediaItem?.mediaId?.toLongOrNull()
-                if (id != null && lastTick > 0) {
-                    val elapsed = ((now - lastTick) * player.playbackParameters.speed).toLong().coerceAtMost(15_000)
-                    com.thousandlabs.tonedial.data.ListenStats.addListening(id, elapsed)
-                }
+                listens.onDuration(player.duration.takeIf { it != C.TIME_UNSET } ?: 0L)
+                listens.tick()
             }
-            lastTick = if (::player.isInitialized && player.isPlaying) now else 0L
-            handler.postDelayed(this, 10_000)
+            handler.postDelayed(this, 5_000)
         }
     }
 
@@ -123,16 +118,17 @@ class PlaybackService : MediaSessionService() {
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_READY) errorsInARow = 0
+                if (playbackState == Player.STATE_READY) {
+                    errorsInARow = 0
+                    listens.onDuration(player.duration.takeIf { it != C.TIME_UNSET } ?: 0L)
+                }
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 crossfade?.onTransition(reason)
                 updateButtons()
-                val id = mediaItem?.mediaId?.toLongOrNull()
-                if (id != null && (player.playWhenReady || reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO)) {
-                    UserStore.recordPlay(id)
-                }
+                // l'écoute ne compte qu'une fois le titre réellement écouté (voir ListenTracker)
+                listens.onNewItem(mediaItem?.mediaId?.toLongOrNull(), player.duration.takeIf { it != C.TIME_UNSET } ?: 0L, player.isPlaying)
                 UserStore.savePosition(playPosition(), 0L)
                 PlayerWidget.updateAll(this@PlaybackService)
             }
@@ -140,15 +136,8 @@ class PlaybackService : MediaSessionService() {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 // essai terminé et appli non activée : pas de lecture (widget, notification, écouteurs)
                 if (isPlaying && !com.thousandlabs.tonedial.licence.Licence.canUse(this@PlaybackService)) { player.pause(); return }
-                // compte le temps écoulé depuis le dernier relevé, puis repart de zéro
-                val now = android.os.SystemClock.elapsedRealtime()
-                val id = player.currentMediaItem?.mediaId?.toLongOrNull()
-                if (!isPlaying && id != null && lastTick > 0) {
-                    val elapsed = ((now - lastTick) * player.playbackParameters.speed).toLong()
-                    com.thousandlabs.tonedial.data.ListenStats.addListening(id, elapsed.coerceIn(0, 15_000))
-                    com.thousandlabs.tonedial.data.ListenStats.save()
-                }
-                lastTick = if (isPlaying) now else 0L
+                // temps réellement joué, attribué au titre en cours ; enregistré à chaque pause
+                listens.onPlayingChanged(player.currentMediaItem?.mediaId?.toLongOrNull(), isPlaying)
                 crossfade?.onIsPlayingChanged(isPlaying)
                 if (!isPlaying) UserStore.savePosition(playPosition(), player.currentPosition)
                 PlayerWidget.updateAll(this@PlaybackService)
@@ -314,6 +303,7 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        runCatching { listens.flush(save = true) }
         val p = session?.player
         if (p == null || !p.playWhenReady || p.mediaItemCount == 0) {
             stopSelf()
@@ -322,6 +312,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(saveLoop)
+        runCatching { listens.stop() }
         runCatching { audioManager?.unregisterAudioDeviceCallback(deviceCallback) }
         scope.cancel()
         if (::player.isInitialized && player.mediaItemCount > 0) {
