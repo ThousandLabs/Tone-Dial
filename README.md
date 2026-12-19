@@ -6,7 +6,7 @@ Lecteur de musique Android hors ligne et sans publicité. Une application **Thou
 
 ## Prix et activation
 
-- **Essai gratuit de 48 h**, avec toutes les fonctions, compté à partir de l'installation (effacer les données de l'appli ne le relance pas).
+- **Essai gratuit de 72 h**, avec toutes les fonctions, compté à partir de l'installation (effacer les données de l'appli ne le relance pas).
 - Ensuite **1 000 F, une seule fois** (sans abonnement) : paiement Wave ou Orange Money au 78 145 66 70, ou espèces, puis code d'activation envoyé sur WhatsApp.
 - Le code est lié au téléphone et gardé pour toujours : plus besoin de le saisir, même après une mise à jour ou une réinstallation sur le même téléphone.
 - Site officiel : https://thousandlabs.github.io
@@ -40,6 +40,7 @@ Lecteur de musique Android hors ligne et sans publicité. Une application **Thou
 
 ## Nouveautés
 
+- **1.53** : l'essai gratuit passe de 48 h à 72 h, et un essai en cours est prolongé automatiquement ; suivi des licences (modèle du téléphone, état de la licence, code appareil et jours d'ouverture, jamais vos musiques) ; guide et page Confidentialité mis à jour.
 - **1.51** : statistiques d'écoute fiables : une écoute ne compte qu'une fois le titre réellement écouté (30 secondes, ou la moitié d'un titre de moins d'une minute) ; passer des titres en rafale ne compte plus rien ; le temps d'écoute est le temps réellement joué, sans pauses ni chargement, toujours attribué au bon titre au moment du passage au suivant ; relevé toutes les 5 secondes et enregistrement à chaque pause, à chaque écoute comptée et à l'arrêt de la lecture.
 - **1.50** : karaoké plus fidèle : sans heure par mot dans les paroles, chaque mot s'allume selon son nombre de syllabes (et non plus lettre par lettre à vitesse fixe), avec une petite pause après la ponctuation ; décalage fin des paroles par pas de 0,1 s et 0,2 s ; les heures de chaque mot (.lrc enrichis) sont conservées et décalées avec le reste ; chansons sans aucune version minutée en ligne : minutage estimé d'après le son du fichier, marqué « à vérifier » (réglage « Minutage estimé d'après le son »).
 - **1.47** : paroles bien plus souvent synchronisées dès le départ : la version dont la durée colle le mieux à votre fichier est choisie en priorité, et quand votre fichier est plus long ou plus court (clip avec intro, version longue ou raccourcie), Tone Dial écoute le son pour trouver où se trouve la différence et recale les paroles tout seul. Si le doute reste, un bandeau « Minutage à vérifier » permet de tout recaler d'un seul appui sur la première ligne. Réglage « Recalage automatique des paroles ».
