@@ -83,7 +83,7 @@ class MainActivity : ComponentActivity() {
                     if (granted) vm.loadLibrary()
                 }
 
-                // Licence : essai gratuit 48 h puis code d'activation (vérifié hors ligne, gardé pour toujours)
+                // Licence : essai gratuit 72 h puis code d'activation (vérifié hors ligne, gardé pour toujours)
                 val ctx = this@MainActivity
                 var lic by remember { mutableStateOf(Licence.state(ctx)) }
                 var trialLeft by remember { mutableLongStateOf(Licence.trialLeft(ctx)) }
@@ -95,8 +95,12 @@ class MainActivity : ComponentActivity() {
                         kotlinx.coroutines.delay(30_000)
                     }
                 }
+                // suivi des licences : au démarrage et à chaque changement d'état (essai, activation, fin d'essai)
+                LaunchedEffect(lic) { com.thousandlabs.tonedial.licence.Suivi.signaler(ctx) }
                 DisposableEffect(lifecycleOwner) {
-                    val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) lic = Licence.state(ctx) }
+                    val obs = LifecycleEventObserver { _, e ->
+                        if (e == Lifecycle.Event.ON_RESUME) { lic = Licence.state(ctx); com.thousandlabs.tonedial.licence.Suivi.signaler(ctx) }
+                    }
                     lifecycleOwner.lifecycle.addObserver(obs)
                     onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
                 }

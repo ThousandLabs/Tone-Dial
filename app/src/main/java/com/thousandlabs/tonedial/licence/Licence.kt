@@ -27,7 +27,7 @@ import java.util.UUID
  * • L'appli ne contient que la clé PUBLIQUE : elle vérifie la signature hors ligne.
  *   Une fois le code accepté, il est gardé : plus besoin de le saisir, jamais.
  *   Après une réinstallation, le même code fonctionne à nouveau sur ce téléphone.
- * • Essai gratuit de 48 h, compté au plus tard à partir de l'installation (date notée
+ * • Essai gratuit de 72 h, compté au plus tard à partir de l'installation (date notée
  *   par Android) : effacer les données de l'appli ne relance pas l'essai.
  *   Heure du téléphone reculée de plus de 10 minutes = essai terminé.
  */
@@ -43,7 +43,7 @@ object Licence {
     const val PAY_FMT = "78 145 66 70"
     const val WHATSAPP = "221711216581"
     const val PHONE_FMT = "71 121 65 81"
-    const val TRIAL_MS = 48L * 3600 * 1000
+    const val TRIAL_MS = 72L * 3600 * 1000
     private const val ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
     enum class State { ACTIVE, TRIAL, NEW, EXPIRED }
@@ -137,7 +137,7 @@ object Licence {
     private fun installedAt(c: Context): Long =
         runCatching { c.packageManager.getPackageInfo(c.packageName, 0).firstInstallTime }.getOrDefault(0L)
 
-    /** Fin de l'essai : 48 h après le début de l'essai, et au plus tard 48 h après l'installation. */
+    /** Fin de l'essai : 72 h après le début de l'essai, et au plus tard 72 h après l'installation. */
     private fun trialEnd(c: Context, start: Long): Long {
         val inst = installedAt(c)
         return if (inst > 0L) minOf(start, inst) + TRIAL_MS else start + TRIAL_MS
@@ -170,7 +170,7 @@ object Licence {
 
     /**
      * Essai jamais commencé sur cette installation, mais plus possible :
-     * 48 h déjà écoulées depuis l'installation (par exemple après « Effacer les données »),
+     * 72 h déjà écoulées depuis l'installation (par exemple après « Effacer les données »),
      * ou heure du téléphone reculée.
      */
     private fun trialNoLongerAvailable(c: Context): Boolean {

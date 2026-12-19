@@ -95,7 +95,7 @@ fun LockScreen(state: Licence.State, onTrial: () -> Unit, onActivated: () -> Uni
                 onClick = onTrial,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = TdColors.Accent),
-            ) { Text("Essayer gratuitement 48 h", fontWeight = FontWeight.SemiBold) }
+            ) { Text("Essayer gratuitement 72 h", fontWeight = FontWeight.SemiBold) }
             val availableLeft = remember { Licence.trialAvailableLeft(c) }
             if (availableLeft < Licence.TRIAL_MS - 30 * 60_000L) {
                 Spacer(Modifier.height(6.dp))

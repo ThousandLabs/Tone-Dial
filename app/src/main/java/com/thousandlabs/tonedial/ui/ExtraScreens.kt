@@ -378,8 +378,8 @@ private val guide = listOf(
     GuideSection(
         Icons.Outlined.Key, "Essai gratuit et activation",
         listOf(
-            "Tone Dial s'essaie gratuitement pendant 48 heures, avec toutes les fonctions. Ensuite, elle coûte 1 000 F, une seule fois, sans abonnement.",
-            "L'essai est compté à partir de l'installation de Tone Dial : lancez-le dès le premier démarrage pour profiter des 48 heures complètes. Effacer les données de l'appli ne relance pas l'essai.",
+            "Tone Dial s'essaie gratuitement pendant 72 heures, avec toutes les fonctions. Ensuite, elle coûte 1 000 F, une seule fois, sans abonnement.",
+            "L'essai est compté à partir de l'installation de Tone Dial : lancez-le dès le premier démarrage pour profiter des 72 heures complètes. Effacer les données de l'appli ne relance pas l'essai.",
             "Pour l'acheter : Menu > À propos > « Acheter ou activer ». Payez par Wave ou Orange Money au 78 145 66 70 (bouton « Copier le numéro »), ou en espèces, puis envoyez votre code appareil (TD-XXXX-XXXX) sur WhatsApp.",
             "Vous recevez un code d'activation : collez-le et touchez « Activer ». C'est définitif : plus besoin de le saisir, même après une mise à jour.",
             "Le code est lié à ce téléphone. Si vous réinstallez Tone Dial sur le même téléphone, le même code fonctionne à nouveau : gardez-le dans vos messages.",
@@ -491,7 +491,7 @@ fun AboutScreen(nav: Nav) {
                 ListItemRow(Icons.Outlined.Language, "Site Thousand Labs", subtitle = SITE_URL.removePrefix("https://"), onClick = { open(SITE_URL) })
                 SectionLabel("Confidentialité")
                 Text(
-                    "Vos musiques, playlists, favoris et statistiques d'écoute restent uniquement sur votre téléphone. Tone Dial ne contient aucune publicité. La connexion Internet sert uniquement à vérifier les mises à jour sur GitHub (désactivable ci-dessus) à chercher les paroles (LRCLIB) et les pochettes (Deezer, iTunes, MyAnimeList, AnimeThemes) : seuls le titre et l'artiste du morceau sont envoyés. Quand vous demandez une traduction, seul le texte des paroles est envoyé à Google Traduction.",
+                    "Vos musiques, playlists, favoris et statistiques d'écoute restent uniquement sur votre téléphone. Tone Dial ne contient aucune publicité. La connexion Internet sert à vérifier les mises à jour sur GitHub (désactivable ci-dessus), à chercher les paroles (LRCLIB) et les pochettes (Deezer, iTunes, MyAnimeList, AnimeThemes) : seuls le titre et l'artiste du morceau sont envoyés. Quand vous demandez une traduction, seul le texte des paroles est envoyé à Google Traduction. Pour le suivi des licences, Thousand Labs reçoit seulement le modèle du téléphone, l'état de la licence (essai, activée…), votre code appareil TD-… et les jours d'ouverture, jamais vos musiques.",
                     modifier = Modifier.padding(horizontal = 20.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TdColors.TextDim,
