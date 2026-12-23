@@ -27,7 +27,12 @@ object AbLoop {
                 val limit = if (duration > 0) duration - 500 else Long.MAX_VALUE
                 val from = minOf(s.a, position)
                 val to = maxOf(s.a, position).coerceAtMost(limit)
-                if (to - from < 1000) s else s.copy(a = from, b = to)
+                if (to - from < 1000) s
+                else {
+                    // la boucle démarre tout de suite, depuis A
+                    PlaybackService.instance?.player?.seekTo(from)
+                    s.copy(a = from, b = to)
+                }
             }
             else -> null
         }

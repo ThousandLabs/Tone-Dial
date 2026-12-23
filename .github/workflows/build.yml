@@ -2,6 +2,8 @@ name: Essai sur téléphone virtuel
 on:
   push:
     branches: [ 'test/emulateur' ]
+permissions:
+  contents: write
 jobs:
   essai:
     runs-on: ubuntu-latest
@@ -27,5 +29,8 @@ jobs:
           profile: pixel_5
           script: python3 essai/essai.py
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: captures, path: essai/out }
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir cap && cp essai/out/* cap/ && cd cap && git init -q -b test/captures && git add -A
+          git -c user.name="Thousand Labs" -c user.email=thousandlabs@users.noreply.github.com commit -qm "Captures d'essai"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" test/captures
