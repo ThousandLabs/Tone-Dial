@@ -75,6 +75,22 @@ fun PlaybackExtrasSettings() {
         ChoiceChips(listOf(2, 4, 6, 8, 10).map { it to "$it s" }, sec) { sec = it; Features.setCrossfadeSeconds(it) }
     }
 
+    val resumeLong by Features.resumeLong.state.collectAsStateWithLifecycle()
+    SettingSwitch(
+        Icons.Outlined.Restore, "Reprendre les titres longs",
+        "Les titres de plus de 15 minutes (podcasts, cours, mix) reprennent là où vous les aviez arrêtés, même après avoir écouté autre chose.",
+        resumeLong,
+    ) { Features.resumeLong.set(it) }
+    val ab by Features.abRepeat.state.collectAsStateWithLifecycle()
+    SettingSwitch(
+        Icons.Outlined.Repeat, "Répéter un passage (A-B)",
+        "Bouton « A-B » sous la barre de lecture : un appui pour le début du passage, un autre pour la fin, un troisième pour arrêter la boucle.",
+        ab,
+    ) {
+        Features.abRepeat.set(it)
+        if (!it) { com.thousandlabs.tonedial.playback.AbLoop.clear(); PlaybackService.instance?.applyTrackWindow() }
+    }
+
     val shakeOn by Features.shake.state.collectAsStateWithLifecycle()
     SettingSwitch(
         Icons.Outlined.Vibration, "Secouer pour passer",
@@ -110,6 +126,18 @@ fun FeatureSettings() {
     val mixes by Features.mixes.state.collectAsStateWithLifecycle()
     SettingSwitch(Icons.Outlined.AutoAwesome, "Mix automatiques", "« Vos titres du moment », « Oubliés depuis longtemps » et « À découvrir », dans l'onglet Playlists.", mixes) {
         Features.mixes.set(it)
+    }
+    val smart by Features.smart.state.collectAsStateWithLifecycle()
+    SettingSwitch(Icons.Outlined.Tune, "Playlists intelligentes", "Playlists qui se remplissent toutes seules selon vos critères, dans l'onglet Playlists.", smart) {
+        Features.smart.set(it)
+    }
+    val versions by Features.versions.state.collectAsStateWithLifecycle()
+    SettingSwitch(Icons.Outlined.TravelExplore, "Versions en ligne", "Trouve l'original, les lives, les remix et les reprises d'une chanson, à écouter dans YouTube, Spotify ou Deezer.", versions) {
+        Features.versions.set(it)
+    }
+    val fast by Features.fastScroll.state.collectAsStateWithLifecycle()
+    SettingSwitch(Icons.Outlined.UnfoldMore, "Défilement rapide", "Poignée à droite de l'onglet Titres, avec la lettre ou la date en grand.", fast) {
+        Features.fastScroll.set(it)
     }
     val recap by Features.recap.state.collectAsStateWithLifecycle()
     SettingSwitch(Icons.Outlined.Insights, "Bilan du mois", "Vos titres, artistes et openings les plus écoutés du mois, à partager en image.", recap) {

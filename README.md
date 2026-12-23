@@ -25,7 +25,7 @@ Lecteur de musique Android hors ligne et sans publicité. Une application **Thou
 - Playlists personnelles (créer, renommer, changer l'image, supprimer, ajouter ou retirer des titres), avec un écran d'ajout qui masque les titres déjà présents, un tri propre à chaque playlist et une réorganisation par glisser-déposer
 - Égaliseur avec préréglages, amplificateur de basses et effet d'espace, option « Sauter les silences »
 - Boutons Favori et Aléatoire dans la notification, reprise automatique en branchant des écouteurs ou le Bluetooth
-- Bibliothèque mise à jour automatiquement, titres masqués un par un, recherche des titres en double
+- Bibliothèque mise à jour automatiquement, titres masqués un par un, recherche des titres en double avec « Garder la meilleure copie »
 - Paroles : intégrées au fichier (MP3, FLAC), fichier `.lrc`, recherche automatique sur LRCLIB, recherche Google et collage, avec défilement synchronisé ; minutage automatique des paroles collées, recalage automatique sur votre fichier (intro plus longue ou plus courte) et synchronisation à la main
 - Minuterie de sommeil (durée ou fin du titre), avec baisse progressive du son
 - Widget d'écran d'accueil et raccourcis sur l'icône (Aléatoire, Reprendre, Rechercher)
@@ -35,11 +35,16 @@ Lecteur de musique Android hors ligne et sans publicité. Une application **Thou
 - Statistiques d'écoute (7 jours, 30 jours, depuis toujours)
 - Fondu enchaîné, secouer pour passer au titre suivant, onglet Animes, mix automatiques, bilan du mois partageable en image, traduction des paroles en français (chaque fonction activable dans les Réglages)
 - Sauvegarde complète en un seul fichier : playlists, favoris, écoutes et statistiques, paroles, corrections, pochettes et images, ordre des onglets et tous les réglages
+- Playlists intelligentes : remplies toutes seules selon vos critères (artiste, dossier, favoris, date d'ajout, écoutes, durée)
+- Versions en ligne : original, lives, remix, acoustiques et reprises d'une chanson, à écouter dans YouTube, Spotify ou Deezer (aucun téléchargement)
+- Début et fin de lecture par titre (sauter une intro, couper une fin), passage répété en boucle (A-B), reprise des titres de plus de 15 minutes
+- Import et export des playlists au format .m3u / .m3u8, défilement rapide de l'onglet Titres
 - Définir un titre comme sonnerie, partager ou supprimer un fichier, informations détaillées
 - Reprise automatique de la lecture là où elle s'était arrêtée
 
 ## Nouveautés
 
+- **1.60** : playlists intelligentes qui se remplissent toutes seules ; recherche des autres versions d'une chanson (original, live, remix, acoustique, reprises) à écouter dans YouTube, Spotify ou Deezer ; début et fin de lecture réglables pour chaque titre, sans modifier le fichier ; bouton « A-B » pour répéter un passage ; les titres de plus de 15 minutes reprennent là où ils s'étaient arrêtés ; défilement rapide de l'onglet Titres ; import et export des playlists .m3u / .m3u8 ; doublons : « Garder la meilleure copie », qui garde aussi sa place dans les playlists et favoris ; qualité (kbps) dans les informations d'un titre ; page d'accueil de l'essai, page d'activation et bandeau d'essai enfin bien lisibles (certains textes étaient noirs sur fond noir), icônes du haut de l'écran toujours claires.
 - **1.53** : l'essai gratuit passe de 48 h à 72 h, et un essai en cours est prolongé automatiquement ; suivi des licences (modèle du téléphone, état de la licence, code appareil et jours d'ouverture, jamais vos musiques) ; guide et page Confidentialité mis à jour.
 - **1.51** : statistiques d'écoute fiables : une écoute ne compte qu'une fois le titre réellement écouté (30 secondes, ou la moitié d'un titre de moins d'une minute) ; passer des titres en rafale ne compte plus rien ; le temps d'écoute est le temps réellement joué, sans pauses ni chargement, toujours attribué au bon titre au moment du passage au suivant ; relevé toutes les 5 secondes et enregistrement à chaque pause, à chaque écoute comptée et à l'arrêt de la lecture.
 - **1.50** : karaoké plus fidèle : sans heure par mot dans les paroles, chaque mot s'allume selon son nombre de syllabes (et non plus lettre par lettre à vitesse fixe), avec une petite pause après la ponctuation ; décalage fin des paroles par pas de 0,1 s et 0,2 s ; les heures de chaque mot (.lrc enrichis) sont conservées et décalées avec le reste ; chansons sans aucune version minutée en ligne : minutage estimé d'après le son du fichier, marqué « à vérifier » (réglage « Minutage estimé d'après le son »).
@@ -101,6 +106,6 @@ Chaque modification publiée sur ce dépôt produit automatiquement une nouvelle
 
 - Kotlin, Jetpack Compose (Material 3), Media3 / ExoPlayer
 - Compilation et signature automatiques par GitHub Actions (`.github/workflows/build.yml`)
-- Aucune publicité. Internet sert uniquement aux mises à jour (GitHub), à la recherche de paroles (LRCLIB) et de pochettes (Deezer, iTunes, AnimeThemes), à la traduction des paroles quand on la demande (Google Traduction) ; toutes les données restent sur le téléphone
+- Aucune publicité. Internet sert uniquement aux mises à jour (GitHub), à la recherche de paroles (LRCLIB), de pochettes (Deezer, iTunes, AnimeThemes) et de versions d'une chanson (Deezer), à la traduction des paroles quand on la demande (Google Traduction) ; toutes les données restent sur le téléphone
 
 Site : [thousandlabs.github.io](https://thousandlabs.github.io)

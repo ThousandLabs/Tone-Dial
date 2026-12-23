@@ -290,11 +290,13 @@ private fun SeekBar(ui: PlayerUi, vm: MainViewModel) {
                 inactiveTrackColor = TdColors.Divider,
             ),
         )
-        Row(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 formatDuration(if (dragging) (dragValue * duration).toLong() else ui.positionMs),
                 style = MaterialTheme.typography.bodySmall, color = TdColors.TextDim,
             )
+            Spacer(Modifier.weight(1f))
+            AbButton(ui)
             Spacer(Modifier.weight(1f))
             Text(formatDuration(ui.durationMs), style = MaterialTheme.typography.bodySmall, color = TdColors.TextDim)
         }

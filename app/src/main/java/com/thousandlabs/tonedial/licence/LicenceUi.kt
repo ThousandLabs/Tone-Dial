@@ -238,7 +238,7 @@ fun TrialBanner(leftMs: Long, onActivate: () -> Unit) {
     ) {
         Icon(Icons.Outlined.Redeem, null, tint = TdColors.Accent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Essai gratuit : il reste ${fmtLeft(leftMs)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+        Text("Essai gratuit : il reste ${fmtLeft(leftMs)}", color = TdColors.Text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
         TextButton(onClick = onActivate, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp)) { Text("Activer") }
     }
 }

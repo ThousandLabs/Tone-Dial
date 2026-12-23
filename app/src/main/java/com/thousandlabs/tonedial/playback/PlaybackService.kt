@@ -61,12 +61,14 @@ class PlaybackService : MediaSessionService() {
     private val listens = ListenTracker()
     private var crossfade: Crossfade? = null
     private var shake: ShakeControl? = null
+    private var window: TrackWindow? = null
 
     /** Toutes les 5 secondes : position de reprise et temps d'écoute pour les statistiques. */
     private val saveLoop = object : Runnable {
         override fun run() {
             if (::player.isInitialized && player.isPlaying) {
                 UserStore.savePosition(playPosition(), player.currentPosition)
+                saveResume()
                 listens.onDuration(player.duration.takeIf { it != C.TIME_UNSET } ?: 0L)
                 listens.tick()
             }
@@ -95,6 +97,12 @@ class PlaybackService : MediaSessionService() {
         player.skipSilenceEnabled = skipSilence()
         crossfade = Crossfade(this, player, handler)
         shake = ShakeControl(this, player, handler)
+        window = TrackWindow(
+            player, handler,
+            // répétition du même titre : une nouvelle écoute commence
+            onRestart = { listens.onNewItem(player.currentMediaItem?.mediaId?.toLongOrNull(), player.duration.takeIf { it != C.TIME_UNSET } ?: 0L, player.isPlaying) },
+            onResumed = { events.tryEmit(it) },
+        )
 
         player.addListener(object : Player.Listener {
             override fun onAudioSessionIdChanged(audioSessionId: Int) {
@@ -129,7 +137,8 @@ class PlaybackService : MediaSessionService() {
                 updateButtons()
                 // l'écoute ne compte qu'une fois le titre réellement écouté (voir ListenTracker)
                 listens.onNewItem(mediaItem?.mediaId?.toLongOrNull(), player.duration.takeIf { it != C.TIME_UNSET } ?: 0L, player.isPlaying)
-                UserStore.savePosition(playPosition(), 0L)
+                window?.onTransition(reason)
+                UserStore.savePosition(playPosition(), player.currentPosition)
                 PlayerWidget.updateAll(this@PlaybackService)
             }
 
@@ -139,7 +148,8 @@ class PlaybackService : MediaSessionService() {
                 // temps réellement joué, attribué au titre en cours ; enregistré à chaque pause
                 listens.onPlayingChanged(player.currentMediaItem?.mediaId?.toLongOrNull(), isPlaying)
                 crossfade?.onIsPlayingChanged(isPlaying)
-                if (!isPlaying) UserStore.savePosition(playPosition(), player.currentPosition)
+                window?.refresh()
+                if (!isPlaying) { UserStore.savePosition(playPosition(), player.currentPosition); saveResume() }
                 PlayerWidget.updateAll(this@PlaybackService)
             }
 
@@ -151,7 +161,10 @@ class PlaybackService : MediaSessionService() {
             }
 
             override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
-                if (reason == Player.DISCONTINUITY_REASON_SEEK) crossfade?.onSeek()
+                if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+                    crossfade?.onSeek()
+                    window?.onSeek(oldPosition.mediaItemIndex == newPosition.mediaItemIndex, newPosition.positionMs)
+                }
             }
 
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
@@ -231,6 +244,16 @@ class PlaybackService : MediaSessionService() {
     /** Fondu enchaîné désactivé : on arrête un fondu en cours. */
     fun applyCrossfade() {
         if (!com.thousandlabs.tonedial.data.Features.crossfade.on) crossfade?.cancel()
+    }
+
+    /** Début, fin ou passage répété modifié depuis l'appli. */
+    fun applyTrackWindow() {
+        window?.refresh()
+    }
+
+    private fun saveResume() {
+        val id = player.currentMediaItem?.mediaId?.toLongOrNull() ?: return
+        com.thousandlabs.tonedial.data.TrackPrefs.saveResume(id, player.currentPosition, player.duration.takeIf { it != C.TIME_UNSET } ?: 0L)
     }
 
     fun applySkipSilence() {
@@ -320,6 +343,8 @@ class PlaybackService : MediaSessionService() {
         }
         SleepTimer.cancel()
         crossfade?.release()
+        window?.stop()
+        AbLoop.clear()
         shake?.release()
         instance = null
         AudioFx.release()

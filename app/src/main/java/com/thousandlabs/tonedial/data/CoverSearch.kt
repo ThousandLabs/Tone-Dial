@@ -502,6 +502,9 @@ object CoverSearch {
     // Réseau
     // ------------------------------------------------------------------
 
+    /** Requête simple, partagée avec la recherche de versions. */
+    internal suspend fun fetchJson(url: String): String? = getJson(url)
+
     private suspend fun getJson(url: String): String? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { getJsonBlocking(url) }
 
     private fun getJsonBlocking(url: String): String? = getWithCode(url).let { (code, body) -> if (code == 200) body else null }

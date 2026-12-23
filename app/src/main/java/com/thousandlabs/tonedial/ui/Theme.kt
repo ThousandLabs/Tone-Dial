@@ -55,5 +55,9 @@ private val typography = Typography(
 
 @Composable
 fun ToneDialTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = scheme, typography = typography, content = content)
+    MaterialTheme(colorScheme = scheme, typography = typography, content = {
+            // sans cela, un texte posé hors d'un Scaffold (page d'essai, activation) serait noir sur fond noir
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides TdColors.Text, content = content)
+        },
+    )
 }

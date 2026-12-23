@@ -200,7 +200,10 @@ private fun SongsTab(vm: MainViewModel, nav: Nav) {
         return
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val fastScroll by com.thousandlabs.tonedial.data.Features.fastScroll.state.collectAsStateWithLifecycle()
+    Box(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Row(
                 Modifier
@@ -239,6 +242,8 @@ private fun SongsTab(vm: MainViewModel, nav: Nav) {
         itemsIndexed(songs, key = { _, s -> s.id }) { i, song ->
             SelectableSongRow(song, i, songs, nav, vm, player.currentId)
         }
+    }
+        if (fastScroll) FastScrollBar(listState, songs.size) { i -> songs.getOrNull(i)?.let { fastScrollLabel(it, sort) } ?: "" }
     }
 }
 
@@ -329,6 +334,11 @@ private fun PlaylistsTab(vm: MainViewModel, nav: Nav) {
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val mixesOn by com.thousandlabs.tonedial.data.Features.mixes.state.collectAsStateWithLifecycle()
     val recapOn by com.thousandlabs.tonedial.data.Features.recap.state.collectAsStateWithLifecycle()
+    val smartOn by com.thousandlabs.tonedial.data.Features.smart.state.collectAsStateWithLifecycle()
+    val smartList by com.thousandlabs.tonedial.data.SmartPlaylists.list.collectAsStateWithLifecycle()
+    val m3uPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) vm.importM3u(uri) }
     var creating by remember { mutableStateOf(false) }
 
     if (creating) {
@@ -373,9 +383,32 @@ private fun PlaylistsTab(vm: MainViewModel, nav: Nav) {
                     onClick = { nav.go(Screen.Recap) })
             }
         }
+        if (smartOn) {
+            item {
+                Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { SectionLabel("Playlists intelligentes") }
+                    TextButton(onClick = { nav.go(Screen.SmartEdit(0L)) }) {
+                        Icon(Icons.Outlined.Add, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Créer")
+                    }
+                }
+                if (smartList.isEmpty()) {
+                    Text(
+                        "Elles se remplissent toutes seules selon vos critères : artiste, dossier, durée, écoutes, date d'ajout…",
+                        color = TdColors.TextDim, style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            items(smartList, key = { "smart_" + it.id }) { p ->
+                CollectionRow(null, Icons.Outlined.AutoAwesome, title = p.name, subtitle = p.describe(), onClick = { nav.go(Screen.SmartDetail(p.id)) })
+            }
+        }
         item {
             Row(Modifier.fillMaxWidth().padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { SectionLabel("Mes playlists") }
+                TextButton(onClick = { m3uPicker.launch(arrayOf("*/*")) }) { Text("Importer") }
                 TextButton(onClick = { creating = true }) {
                     Icon(Icons.Outlined.Add, null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
@@ -662,6 +695,10 @@ fun PlaylistDetailScreen(vm: MainViewModel, nav: Nav, id: Long) {
         androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()
     ) { uri -> if (uri != null) vm.setPlaylistImage(playlist, uri) }
 
+    val m3uExport = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri -> if (uri != null) vm.exportM3u(playlist, uri) }
+
     if (reordering) {
         ReorderScreen(
             title = playlist.name,
@@ -729,6 +766,9 @@ fun PlaylistDetailScreen(vm: MainViewModel, nav: Nav, id: Long) {
                                 )
                             )
                         })
+                    DropdownMenuItem(text = { Text("Exporter (.m3u8)") }, leadingIcon = { Icon(Icons.Outlined.FileUpload, null) },
+                        enabled = songs.isNotEmpty(),
+                        onClick = { menu = false; m3uExport.launch(playlist.name.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim() + ".m3u8") })
                     if (hasImage) {
                         DropdownMenuItem(text = { Text("Retirer l'image") }, leadingIcon = { Icon(Icons.Outlined.HideImage, null) },
                             onClick = { menu = false; vm.removePlaylistImage(playlist) })
@@ -872,6 +912,15 @@ fun SearchScreen(vm: MainViewModel, nav: Nav) {
                 item { SectionLabel("Titres") }
                 itemsIndexed(foundSongs, key = { _, s -> "s_" + s.id }) { i, s ->
                     SelectableSongRow(s, i, foundSongs, nav, vm, player.currentId)
+                }
+            }
+            if (words.isNotEmpty() && com.thousandlabs.tonedial.data.Features.versions.on) {
+                item {
+                    ListItemRow(
+                        Icons.Outlined.TravelExplore, "Chercher « ${query.trim()} » en ligne", tint = TdColors.Accent,
+                        subtitle = "Toutes les versions : original, live, remix, reprises",
+                        onClick = { nav.go(Screen.Versions(null, query.trim())) },
+                    )
                 }
             }
         }

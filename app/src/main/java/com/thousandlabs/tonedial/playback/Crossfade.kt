@@ -141,6 +141,8 @@ class Crossfade(private val context: Context, private val main: ExoPlayer, priva
         val nextItem = main.getMediaItemAt(next)
         if (!main.shuffleModeEnabled && albumSequence(current, nextItem)) return
         val id = nextItem.mediaId.toLongOrNull() ?: return
+        // début, fin ou passage choisi à la main : enchaînement simple
+        if (TrackWindow.isCustom(current.mediaId.toLongOrNull()) || TrackWindow.isCustom(id)) return
 
         val o = ExoPlayer.Builder(context)
             .setAudioAttributes(

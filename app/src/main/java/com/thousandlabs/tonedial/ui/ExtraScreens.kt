@@ -169,10 +169,11 @@ private val guide = listOf(
             "Les onglets Titres, Albums, Artistes, Dossiers et Playlists permettent de parcourir la musique de plusieurs façons. Glissez de gauche à droite pour passer d'un onglet à l'autre.",
             "Les musiques que vous téléchargez ou copiez apparaissent toutes seules après quelques secondes, et celles supprimées disparaissent, sans relancer l'appli. Un message indique combien de nouveaux titres ont été ajoutés. Si besoin : menu (trois points en haut) > « Actualiser la bibliothèque ».",
             "La recherche ne tient compte ni des accents ni des majuscules (« beyonce » trouve « Beyoncé »), et accepte plusieurs mots dans n'importe quel ordre (« peak one piece »). Vos dix dernières recherches s'affichent quand le champ est vide.",
+            "Longue liste : faites défiler l'onglet Titres, puis tirez la poignée qui apparaît à droite. La lettre, le mois ou la durée s'affiche en grand selon le tri choisi. Réglage : Menu > Réglages > « Défilement rapide ».",
             "Les notes vocales et sons courts sont masqués. Réglez la durée minimale dans Menu > Réglages.",
             "Pour masquer des dossiers entiers (audios WhatsApp, enregistrements, sonneries) : Menu > Réglages > Dossiers affichés. L'appli repère d'elle-même les dossiers de messagerie et propose de les masquer en un appui. Dans l'onglet Dossiers, l'icône en forme d'œil barré masque aussi le dossier ouvert.",
             "Pour cacher un seul titre (une sonnerie, un enregistrement) sans supprimer le fichier : menu du titre > « Masquer ce titre », ou plusieurs d'un coup avec la sélection multiple. Pour les réafficher : Menu > Réglages > Titres masqués.",
-            "Menu > Réglages > Titres en double retrouve les fichiers présents plusieurs fois (même titre, même artiste, même durée). L'emplacement, la taille et le format de chaque copie sont affichés : la corbeille supprime la copie en trop.",
+            "Menu > Réglages > Titres en double retrouve les fichiers présents plusieurs fois (même titre, même artiste, même durée). L'emplacement, la taille et le format de chaque copie sont affichés : la corbeille supprime la copie en trop. « Garder la meilleure copie » supprime toutes les autres d'un coup : le format sans perte (FLAC, WAV) puis le débit le plus élevé sont préférés, et la copie gardée prend la place des autres dans vos playlists et vos favoris.",
         ),
     ),
     GuideSection(
@@ -200,6 +201,9 @@ private val guide = listOf(
             "Dans le lecteur, un appui long sur « Précédent » recule de 10 secondes, un appui long sur « Suivant » avance de 10 secondes.",
             "Dans le lecteur, appuyez sur le nom de l'artiste pour ouvrir sa page, ou sur le nom de l'album (en haut) pour ouvrir l'album.",
             "La notification et l'écran verrouillé ont aussi un bouton Favori (cœur) et un bouton Aléatoire. Ils se retirent dans Menu > Réglages.",
+            "Répéter un passage : sous la barre de lecture, appuyez sur « A-B » au début du passage, puis encore une fois à la fin. Il tourne en boucle jusqu'au troisième appui ou au titre suivant. Pratique pour apprendre des paroles ou une langue. Réglage : Menu > Réglages > « Répéter un passage (A-B) ».",
+            "Sauter l'intro d'un clip ou couper une fin trop longue : menu du titre > « Début et fin de lecture ». Faites glisser les deux poignées, ajustez à la seconde, ou appuyez sur « Maintenant » pendant l'écoute. Le fichier n'est pas modifié, les paroles restent calées, et « Relire le titre en entier » annule tout. Le fondu enchaîné ne s'applique pas à ces titres.",
+            "Les titres de plus de 15 minutes (podcasts, cours, mix) reprennent là où vous les aviez arrêtés, même après avoir écouté autre chose. Réglage : Menu > Réglages > « Reprendre les titres longs ».",
             "Si un fichier est introuvable ou abîmé, Tone Dial passe tout seul au titre suivant et l'indique par un message, au lieu de rester bloqué.",
             "Fondu enchaîné : Menu > Réglages > « Fondu enchaîné ». Pendant les dernières secondes d'un titre, le suivant démarre doucement pendant que le premier baisse, comme à la radio. Durée réglable de 2 à 10 secondes. Les pistes qui se suivent dans un même album s'enchaînent sans fondu, et la minuterie « fin du morceau » laisse le titre se terminer seul.",
             "Secouer pour passer : Menu > Réglages > « Secouer pour passer » (désactivé au départ). Pendant la lecture, deux secousses franches et rapprochées passent au titre suivant, ou mettent en pause selon le réglage « Action ». Ça marche aussi écran éteint, téléphone dans la poche. Aucune autorisation n'est demandée : l'appli utilise l'accéléromètre, et la petite vibration de confirmation peut être coupée. Sensibilité : « Faible » demande de secouer fort, « Forte » réagit à une secousse légère.",
@@ -277,7 +281,28 @@ private val guide = listOf(
             "Pour trier une playlist, appuyez sur l'icône de tri en haut : ordre personnalisé, ajoutés récemment en premier, ajoutés en premier, titre (A → Z), artiste, album, téléchargés récemment ou durée. Chaque playlist garde son tri, et la lecture suit l'ordre affiché.",
             "Pour placer les titres où vous voulez : icône de tri > « Réorganiser à la main ». Faites glisser la poignée à droite d'un titre (tenez-le près d'un bord pour faire défiler la liste), ou appuyez sur le titre pour taper directement sa nouvelle position ou le placer en premier ou en dernier. Appuyez ensuite sur « Terminé ». La playlist passe alors en ordre personnalisé.",
             "Les Favoris ont aussi leur bouton de tri.",
+            "« Importer », à côté de « Mes playlists », lit une playlist .m3u ou .m3u8 venue d'un autre lecteur de musique : les titres présents sur le téléphone sont retrouvés par leur emplacement, leur nom de fichier ou leur titre. Dans une playlist, trois points > « Exporter (.m3u8) » fait l'inverse.",
             "Dans une playlist, les trois points en haut permettent aussi de la renommer, de changer son image (photo de la galerie) ou de la supprimer. Vos fichiers de musique ne sont jamais supprimés.",
+        ),
+    ),
+    GuideSection(
+        Icons.Outlined.Tune, "Playlists intelligentes",
+        listOf(
+            "Une playlist intelligente se remplit toute seule. Onglet Playlists > « Playlists intelligentes » > « Créer », puis choisissez vos critères : mots contenus dans le titre, l'artiste ou l'album, dossier, favoris, date d'ajout, nombre d'écoutes, durée.",
+            "Exemples : « Eminem, NF » pour réunir deux artistes ; ajoutés depuis 30 jours et jamais écoutés ; favoris de moins de 4 minutes, au hasard, limités à 25 titres.",
+            "Le nombre de titres correspondants s'affiche en haut pendant que vous réglez. Un nouveau fichier qui correspond entre tout seul dans la playlist.",
+            "L'icône de réglage en haut modifie les critères. Trois points > « Copier en playlist normale » garde la liste du moment, que vous pouvez ensuite réorganiser à la main.",
+            "La rubrique se masque dans Menu > Réglages > « Playlists intelligentes ». Elles sont comprises dans la sauvegarde.",
+        ),
+    ),
+    GuideSection(
+        Icons.Outlined.TravelExplore, "Versions en ligne",
+        listOf(
+            "Menu d'un titre > « Autres versions en ligne » : l'original, les lives, les remix, les versions acoustiques, instrumentales, accélérées ou ralenties, et les reprises, avec la pochette et la durée. Pour un opening identifié, l'appli cherche la vraie chanson.",
+            "Vous pouvez aussi taper un nom dans la recherche, puis « Chercher en ligne » en bas des résultats.",
+            "Les boutons du haut filtrent par type. Une coche signale une version qui semble déjà être sur votre téléphone.",
+            "Appuyez sur une version pour l'écouter sur YouTube, Spotify ou Deezer. Tone Dial ne télécharge rien. Une connexion est nécessaire ; la liste vient du catalogue Deezer, une version absente de Deezer n'apparaît donc pas.",
+            "Réglage : Menu > Réglages > « Versions en ligne ».",
         ),
     ),
     GuideSection(
@@ -355,7 +380,7 @@ private val guide = listOf(
     GuideSection(
         Icons.Outlined.Backup, "Sauvegarde",
         listOf(
-            "Menu > Réglages > « Sauvegarder mes données » crée un seul fichier (.zip) qui regroupe tout : playlists, favoris, écoutes et statistiques, paroles, corrections, openings identifiés, pochettes (trouvées en ligne ou choisies dans la galerie), images des playlists et des artistes, dossiers et titres masqués, ordre des onglets et tous les réglages.",
+            "Menu > Réglages > « Sauvegarder mes données » crée un seul fichier (.zip) qui regroupe tout : playlists, favoris, écoutes et statistiques, paroles, corrections, openings identifiés, pochettes (trouvées en ligne ou choisies dans la galerie), images des playlists et des artistes, dossiers et titres masqués, débuts et fins choisis, playlists intelligentes, ordre des onglets et tous les réglages.",
             "Les anciennes sauvegardes (.json) restent acceptées, mais elles ne contiennent ni les pochettes ni l'ordre des onglets : refaites une sauvegarde avec cette version.",
             "Enregistrez-le dans Google Drive ou envoyez-le-vous par WhatsApp. Sur un nouveau téléphone, installez Tone Dial puis « Restaurer une sauvegarde » : les titres sont retrouvés par leur emplacement, sinon par titre et artiste.",
             "Faites une sauvegarde de temps en temps : si l'appli est désinstallée, ses données sont effacées par Android.",
@@ -491,7 +516,7 @@ fun AboutScreen(nav: Nav) {
                 ListItemRow(Icons.Outlined.Language, "Site Thousand Labs", subtitle = SITE_URL.removePrefix("https://"), onClick = { open(SITE_URL) })
                 SectionLabel("Confidentialité")
                 Text(
-                    "Vos musiques, playlists, favoris et statistiques d'écoute restent uniquement sur votre téléphone. Tone Dial ne contient aucune publicité. La connexion Internet sert à vérifier les mises à jour sur GitHub (désactivable ci-dessus), à chercher les paroles (LRCLIB) et les pochettes (Deezer, iTunes, MyAnimeList, AnimeThemes) : seuls le titre et l'artiste du morceau sont envoyés. Quand vous demandez une traduction, seul le texte des paroles est envoyé à Google Traduction. Pour le suivi des licences, Thousand Labs reçoit seulement le modèle du téléphone, l'état de la licence (essai, activée…), votre code appareil TD-… et les jours d'ouverture, jamais vos musiques.",
+                    "Vos musiques, playlists, favoris et statistiques d'écoute restent uniquement sur votre téléphone. Tone Dial ne contient aucune publicité. La connexion Internet sert à vérifier les mises à jour sur GitHub (désactivable ci-dessus), à chercher les paroles (LRCLIB) et les pochettes (Deezer, iTunes, MyAnimeList, AnimeThemes) : seuls le titre et l'artiste du morceau sont envoyés. La recherche de versions en ligne envoie à Deezer le texte cherché, seulement quand vous l'ouvrez. Quand vous demandez une traduction, seul le texte des paroles est envoyé à Google Traduction. Pour le suivi des licences, Thousand Labs reçoit seulement le modèle du téléphone, l'état de la licence (essai, activée…), votre code appareil TD-… et les jours d'ouverture, jamais vos musiques.",
                     modifier = Modifier.padding(horizontal = 20.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = TdColors.TextDim,

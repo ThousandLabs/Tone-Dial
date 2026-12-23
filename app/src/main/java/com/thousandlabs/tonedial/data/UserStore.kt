@@ -164,6 +164,21 @@ object UserStore {
         })
     }
 
+    /** Doublon supprimé : la copie gardée prend sa place dans les playlists, les favoris et les écoutes. */
+    fun replaceSong(old: Long, new: Long) {
+        savePlaylists(_playlists.value.map { p ->
+            if (old !in p.songIds) p
+            else p.copy(
+                songIds = p.songIds.map { if (it == old) new else it }.distinct(),
+                added = p.added - old + (new to (p.added[new] ?: p.addedAt(old))),
+            )
+        })
+        if (isFavorite(old) && !isFavorite(new)) setFavorites(listOf(new), true)
+        _playCounts.value[old]?.let { addPlayCounts(mapOf(new to it)) }
+        _lastPlayed.value[old]?.let { mergeLastPlayed(mapOf(new to it)) }
+        if (customLyrics(new) == null) customLyrics(old)?.let { setCustomLyrics(new, it, customLyricsSource(old)) }
+    }
+
     fun movePlaylistSong(id: Long, from: Int, to: Int) =
         savePlaylists(_playlists.value.map { p ->
             if (p.id == id && from in p.songIds.indices && to in p.songIds.indices) {
