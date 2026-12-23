@@ -1,0 +1,13 @@
+OK    avance au milieu 501.426
+OK    reprise du titre long 513.284
+ECHEC boucle A-B [521, 522, 524, 525, 520, 521, 523, 524, 526, 520]
+OK    boucle arrêtée (532.66, 520.652)
+ECHEC retour au début choisi (49.759, 29.725)
+OK    fin choisie : titre suivant (8.638, True)
+OK    versions trouvées 
+OK    critères : 4 titres 
+OK    contenu 
+OK    meilleure copie 
+OK    doublon supprimé 
+OK    aucun plantage 
+FIN
