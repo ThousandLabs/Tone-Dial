@@ -24,6 +24,8 @@ data class Song(
 ) {
     val uri: Uri get() = songUri(id)
     val artUri: Uri get() = albumArtUri(albumId)
+    /** Débit moyen approximatif, en kbps (taille du fichier divisée par la durée). */
+    val kbps: Int get() = if (duration > 0) (size * 8 / duration).toInt() else 0
 
     companion object {
         fun songUri(id: Long): Uri =

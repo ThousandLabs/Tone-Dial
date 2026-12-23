@@ -480,19 +480,25 @@ fun DuplicatesScreen(vm: MainViewModel, nav: Nav) {
             return@Column
         }
         Text(
-            "${groups.size} titre(s) en plusieurs exemplaires. Comparez l'emplacement et la taille, puis supprimez la copie en trop avec la corbeille (le fichier est vraiment effacé, après confirmation), ou masquez-la depuis son menu.",
+            "${groups.size} titre(s) en plusieurs exemplaires. « Garder la meilleure copie » supprime les autres, et la copie gardée prend leur place dans vos playlists et favoris. Vous pouvez aussi comparer l'emplacement et la taille, puis supprimer la copie en trop avec la corbeille (le fichier est vraiment effacé, après confirmation), ou masquez-la depuis son menu.",
             style = MaterialTheme.typography.bodySmall, color = TdColors.TextDim,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp),
         )
         LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
             groups.forEach { group ->
                 item(key = "g" + group.first().id) {
+                    val best = vm.bestCopy(group)
                     Text(
                         "${group.first().title} · ${group.size} exemplaires",
                         style = MaterialTheme.typography.titleSmall, color = TdColors.Accent,
                         modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 4.dp),
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
+                    TextButton(onClick = { nav.deleteSongs(vm.extraCopies(group)) }, modifier = Modifier.padding(start = 8.dp)) {
+                        Icon(Icons.Outlined.HighQuality, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Garder la meilleure copie (${best.path.substringAfterLast('.').uppercase()}, ${best.kbps} kbps)")
+                    }
                 }
                 items(group, key = { it.id }) { song ->
                     Row(
@@ -504,7 +510,7 @@ fun DuplicatesScreen(vm: MainViewModel, nav: Nav) {
                         Column(Modifier.weight(1f)) {
                             Text(song.path.substringAfterLast('/'), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                "${song.folderPath.substringAfterLast('/')} · ${"%.1f".format(song.size / 1_048_576.0).replace('.', ',')} Mo · ${song.path.substringAfterLast('.', "").uppercase()} · ${com.thousandlabs.tonedial.data.formatDuration(song.duration)}",
+                                "${song.folderPath.substringAfterLast('/')} · ${"%.1f".format(song.size / 1_048_576.0).replace('.', ',')} Mo · ${song.path.substringAfterLast('.', "").uppercase()} ${song.kbps} kbps · ${com.thousandlabs.tonedial.data.formatDuration(song.duration)}",
                                 maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = TdColors.TextDim,
                             )
                         }

@@ -252,6 +252,72 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             .sortedBy { it.first().title.lowercase() }
     }
 
+    /** Copie supprimée → copie gardée, pour que playlists et favoris suivent. */
+    private val replacedBy = HashMap<Long, Long>()
+
+    /** La meilleure copie : format sans perte d'abord, puis débit le plus élevé. */
+    fun bestCopy(group: List<Song>): Song = group.maxWith(
+        compareBy<Song> { it.path.substringAfterLast('.').lowercase() in setOf("flac", "wav", "alac", "aiff") }.thenBy { it.kbps }
+    )
+
+    /** Copies à supprimer pour ne garder que la meilleure. */
+    fun extraCopies(group: List<Song>): List<Song> {
+        val best = bestCopy(group)
+        val extra = group.filter { it.id != best.id }
+        extra.forEach { replacedBy[it.id] = best.id }
+        return extra
+    }
+
+    // ---------------- Début et fin d'un titre ----------------
+    fun setTrim(song: Song, start: Long, end: Long) {
+        val t = com.thousandlabs.tonedial.data.TrackPrefs.Trim(start, end)
+        com.thousandlabs.tonedial.data.TrackPrefs.setTrim(song.id, t)
+        PlaybackService.instance?.applyTrackWindow()
+        _messages.tryEmit(if (t.isEmpty) "Le titre sera lu en entier" else "Début et fin enregistrés pour ce titre")
+    }
+
+    // ---------------- Playlists intelligentes ----------------
+    fun smartSongs(p: com.thousandlabs.tonedial.data.SmartPlaylist): List<Song> = com.thousandlabs.tonedial.data.smartFilter(
+        p, _songs.value,
+        com.thousandlabs.tonedial.data.SmartContext(UserStore.favorites.value, UserStore.playCounts.value, UserStore.lastPlayed.value, System.currentTimeMillis(), ::searchFold),
+    )
+
+    // ---------------- Playlists .m3u ----------------
+    fun exportM3u(p: Playlist, target: Uri) {
+        viewModelScope.launch {
+            val songs = playlistSongs(p)
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val out = ctx.contentResolver.openOutputStream(target, "wt") ?: error("fichier inaccessible")
+                    out.use { it.write(com.thousandlabs.tonedial.data.M3u.build(songs).toByteArray()) }
+                }.isSuccess
+            }
+            _messages.tryEmit(if (ok) "« ${p.name} » exportée : ${songs.size} titre(s)" else "Export impossible")
+        }
+    }
+
+    fun importM3u(source: Uri) {
+        viewModelScope.launch {
+            val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val name = ctx.contentResolver.query(source, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                    val bytes = ctx.contentResolver.openInputStream(source)?.use { it.readBytes() } ?: error("fichier illisible")
+                    val entries = com.thousandlabs.tonedial.data.M3u.parse(com.thousandlabs.tonedial.data.M3u.decode(bytes))
+                    Triple(name?.substringBeforeLast('.') ?: "Playlist importée", entries.size, com.thousandlabs.tonedial.data.M3u.match(entries, _songs.value))
+                }.getOrNull()
+            }
+            when {
+                r == null -> _messages.tryEmit("Fichier illisible")
+                r.third.isEmpty() -> _messages.tryEmit("Aucun titre de ce fichier n'a été retrouvé sur le téléphone")
+                else -> {
+                    UserStore.createPlaylist(r.first, r.third.map { it.id })
+                    _messages.tryEmit("Playlist « ${r.first} » importée : ${r.third.size} titre(s) retrouvé(s) sur ${r.second}")
+                }
+            }
+        }
+    }
+
     // ---------------- Réglages de lecture ----------------
     fun skipSilence(): Boolean = PlaybackService.skipSilence()
     fun setSkipSilence(on: Boolean) {
@@ -465,6 +531,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Après suppression : retire les titres de la file et des playlists, puis actualise. */
     fun onDeleted(songs: List<Song>) {
         val ids = songs.map { it.id }.toSet()
+        ids.forEach { old -> replacedBy.remove(old)?.takeIf { it !in ids }?.let { UserStore.replaceSong(old, it) } }
         val c = controller
         if (c != null) {
             for (i in c.mediaItemCount - 1 downTo 0) {

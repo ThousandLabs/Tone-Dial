@@ -72,6 +72,8 @@ object Backup {
             val stats = ListenStats.exportJson()
             stats.optJSONObject("songs")?.keys()?.forEach { k -> k.toLongOrNull()?.let { referenced += it } }
             referenced += LibraryPrefs.hidden.value
+            val trims = TrackPrefs.trims.value
+            referenced += trims.keys
 
             // images : celles des titres et des albums sont reliées à un titre, pour être retrouvées ailleurs
             val images = Covers.allFiles()
@@ -121,6 +123,8 @@ object Backup {
                 })
                 put("excluded", JSONArray(LibraryPrefs.excluded.value.toList()))
                 put("hidden", JSONArray(LibraryPrefs.hidden.value.toList()))
+                put("trims", JSONObject().apply { trims.forEach { (id, t) -> put(id.toString(), JSONObject().put("s", t.start).put("e", t.end)) } })
+                put("smart", SmartPlaylists.toJson())
                 put("sortSongs", UserStore.sort.value.name)
                 put("favSort", UserStore.favoritesSort().name)
                 put("tabOrder", JSONArray(UserStore.tabOrder.value))
@@ -278,6 +282,17 @@ object Backup {
         root.optJSONArray("hidden")?.let { h ->
             LibraryPrefs.setHidden(LibraryPrefs.hidden.value + (0 until h.length()).mapNotNull { idMap[h.getLong(it)] })
         }
+
+        root.optJSONObject("trims")?.let { tj ->
+            val map = TrackPrefs.trims.value.toMutableMap()
+            tj.keys().forEach { k ->
+                val id = idMap[k.toLong()] ?: return@forEach
+                val o = tj.getJSONObject(k)
+                if (id !in map) map[id] = TrackPrefs.Trim(o.optLong("s"), o.optLong("e"))
+            }
+            TrackPrefs.replaceTrims(map)
+        }
+        root.optJSONArray("smart")?.let { SmartPlaylists.merge(it) }
 
         // réglages (format 1 : valeurs « non changées » marquées Int.MIN_VALUE)
         root.optJSONObject("settings")?.let { st ->

@@ -39,6 +39,17 @@ object Features {
     /** Petite vibration quand la secousse est prise en compte. */
     val shakeVibrate = Toggle("shake_vibrate", true)
 
+    /** Barre pour parcourir vite la liste des titres. */
+    val fastScroll = Toggle("feat_fast_scroll", true)
+    /** Bouton « A-B » du lecteur. */
+    val abRepeat = Toggle("feat_ab_repeat", true)
+    /** Recherche des autres versions d'une chanson en ligne. */
+    val versions = Toggle("feat_versions", true)
+    /** Playlists intelligentes. */
+    val smart = Toggle("feat_smart", true)
+    /** Reprise des titres longs là où ils s'étaient arrêtés. */
+    val resumeLong = Toggle("resume_long", true)
+
     /** Durée du fondu enchaîné, en secondes (2 à 10). */
     fun crossfadeSeconds(): Int = UserStore.getInt("crossfade_sec", 5).coerceIn(2, 10)
     fun setCrossfadeSeconds(s: Int) = UserStore.putInt("crossfade_sec", s.coerceIn(2, 10))
@@ -52,6 +63,7 @@ object Features {
     fun setShakeAction(v: Int) = UserStore.putInt("shake_action", v.coerceIn(0, 1))
 
     /** Réglages oui / non à inclure dans la sauvegarde. */
-    val backupBoolKeys = listOf("feat_anime_tab", "feat_mixes", "feat_recap", "feat_translate", "feat_lyrics_sync", "feat_lyrics_audio", "crossfade", "shake", "shake_vibrate", "lyrics_tr_show")
+    val backupBoolKeys = listOf("feat_anime_tab", "feat_mixes", "feat_recap", "feat_translate", "feat_lyrics_sync", "feat_lyrics_audio", "crossfade", "shake", "shake_vibrate", "lyrics_tr_show",
+        "feat_fast_scroll", "feat_ab_repeat", "feat_versions", "feat_smart", "resume_long")
     val backupIntKeys = listOf("crossfade_sec", "shake_sens", "shake_action")
 }

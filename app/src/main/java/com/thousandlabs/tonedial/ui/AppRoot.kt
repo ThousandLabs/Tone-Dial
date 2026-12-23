@@ -50,6 +50,10 @@ sealed interface Screen {
     data object About : Screen
     data class AnimeDetail(val name: String) : Screen
     data object Recap : Screen
+    data class Versions(val songId: Long?, val query: String) : Screen
+    data class SmartDetail(val id: Long) : Screen
+    /** id 0 : nouvelle playlist intelligente. */
+    data class SmartEdit(val id: Long) : Screen
 }
 
 /** Actions et états communs transmis aux écrans. */
@@ -244,6 +248,9 @@ fun AppRoot(vm: MainViewModel) {
                         Screen.About -> AboutScreen(nav)
                         is Screen.AnimeDetail -> AnimeDetailScreen(vm, nav, s.name)
                         Screen.Recap -> RecapScreen(vm, nav)
+                        is Screen.Versions -> VersionsScreen(vm, nav, s.songId, s.query)
+                        is Screen.SmartDetail -> SmartDetailScreen(vm, nav, s.id)
+                        is Screen.SmartEdit -> SmartEditScreen(vm, nav, s.id)
                     }
                     }
                     if (selection.active) {
@@ -384,6 +391,7 @@ fun SongMenuSheet(
             onPick = { vm.addToPlaylist(it, listOf(song)); dialog = null; onDismiss() },
             onCreate = { vm.createPlaylist(it, listOf(song)); dialog = null; onDismiss() },
         )
+        "trim" -> TrimDialog(vm, song) { dialog = null; onDismiss() }
         "info" -> SongInfoDialog(song, vm.playCount(song.id)) { dialog = null; onDismiss() }
         "edit" -> EditInfoDialog(
             song = song,
@@ -477,6 +485,18 @@ fun SongMenuSheet(
                             closePlayer(); nav.go(Screen.ArtistDetail(name)); onDismiss()
                         })
                     }
+                    if (com.thousandlabs.tonedial.data.Features.versions.on) {
+                        ListItemRow(Icons.Outlined.LibraryAdd, "Autres versions en ligne", subtitle = "Original, live, remix, acoustique, reprises", onClick = {
+                            closePlayer(); nav.go(Screen.Versions(song.id, "")); onDismiss()
+                        })
+                    }
+                    ListItemRow(
+                        Icons.Outlined.ContentCut, "Début et fin de lecture",
+                        subtitle = com.thousandlabs.tonedial.data.TrackPrefs.trim(song.id)?.let { t ->
+                            "De ${formatDuration(t.start)} à ${formatDuration(if (t.end > 0) t.end else song.duration)}"
+                        } ?: "Sauter l'intro ou couper la fin",
+                        onClick = { dialog = "trim" },
+                    )
                     ListItemRow(Icons.Outlined.Subject, "Ajouter ou modifier les paroles", onClick = { dialog = "lyrics" })
                     ListItemRow(Icons.Outlined.RingVolume, "Définir comme sonnerie", onClick = {
                         if (vm.setRingtone(song)) onDismiss() else dialog = "ringtone"
@@ -518,6 +538,7 @@ fun SongInfoDialog(song: Song, plays: Int, onDismiss: () -> Unit) {
         "Durée" to formatDuration(song.duration),
         "Taille" to "%.1f Mo".format(song.size / 1_048_576.0),
         "Format" to song.path.substringAfterLast('.', "—").uppercase(),
+        "Qualité" to (if (song.kbps > 0) "environ ${song.kbps} kbps" else "—"),
         "Écoutes" to plays.toString(),
         "Emplacement" to song.path,
     )
