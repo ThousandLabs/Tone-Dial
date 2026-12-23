@@ -48,7 +48,7 @@ adb(f'am start -n {P}/.MainActivity'); time.sleep(6)
 tap('Essayer gratuitement'); time.sleep(5); shot('titres')
 # défilement rapide
 adb('input swipe 500 1700 500 700 200'); shot('poignee')
-sh("adb shell 'input swipe 540 1700 540 1300 100; input motionevent DOWN 1060 420; input motionevent MOVE 1060 700; input motionevent MOVE 1060 1000; sleep 1' "); shot('defilement'); adb('input motionevent UP 1060 1000')
+sh("adb shell 'input swipe 500 700 500 1700 100; input swipe 500 700 500 1700 100; sleep 1; input swipe 500 1700 500 700 200; sleep 1; (input swipe 1062 818 1062 1600 4000 &) ; sleep 3; screencap -p /sdcard/d.png; sleep 3'"); sh('adb pull /sdcard/d.png essai/out/00-poignee-tenue.png'); shot('defilement')
 tap('Artiste',scroll=0) if False else None
 # titre long : reprise
 adb(f'am force-stop {P}'); adb(f'am start -n {P}/.MainActivity'); time.sleep(5)
@@ -74,7 +74,7 @@ tap('Options'); shot('menu'); tap('Début et fin de lecture',scroll=2); time.sle
 m=[x for x in nodes() if x.get('text')=='Maintenant']; p0=pos()[0]
 if m: tapn(m[0])
 for _ in range(4): tap('Fin : une seconde plus tôt')
-shot('decoupe2'); tap('Enregistrer'); time.sleep(1); shot('apres-enregistrer'); tap('Précédent'); time.sleep(1.5); p=pos()[0]; res('retour au début choisi',p>=p0-1 and p<p0+8,(p,p0))
+shot('decoupe2'); tap('Enregistrer'); time.sleep(1); shot('apres-enregistrer'); p1=pos()[0]; time.sleep(6) if p1<40 else None; adb('input tap 314 1962'); time.sleep(1); p=pos()[0]; res('retour au début choisi',p>=p0-1 and p<p0+8,(p,p0))
 seek(.8); time.sleep(12); shot('apres-fin'); res('fin choisie : titre suivant',find('Alpha un') is None or pos()[0]<30,pos())
 back()
 # recherche et versions
@@ -109,7 +109,7 @@ tap('Menu',exact=True)
 if find('Réglages'): tap('Réglages')
 time.sleep(1); tap('Titres en double',scroll=4); time.sleep(1); shot('doublons'); res('meilleure copie',find('Garder la meilleure copie (MP3, 12') is not None)
 tap('Garder la meilleure copie ('); shot('doublon-confirmer'); tap('Supprimer',exact=True); time.sleep(2); shot('doublon-android')
-n=find('Allow') or find('Autoriser')
+n=find('Allow',True) or find('Autoriser')
 if n: tapn(n); time.sleep(4)
 res('doublon supprimé',find('Aucun doublon') is not None); shot('doublons2'); back()
 tap('Playlists intelligentes',scroll=12); shot('reglages')

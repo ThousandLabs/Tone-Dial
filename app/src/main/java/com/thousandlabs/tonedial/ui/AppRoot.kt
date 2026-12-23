@@ -160,7 +160,7 @@ fun AppRoot(vm: MainViewModel) {
             title = { Text(if (list.size == 1) "Supprimer le fichier ?" else "Supprimer ${list.size} fichiers ?") },
             text = {
                 Text(
-                    (if (list.size == 1) "« ${list.first().title} » sera supprimé définitivement du téléphone."
+                    (if (list.size == 1) "« ${list.first().title} » (${list.first().path.substringAfterLast('/')}) sera supprimé définitivement du téléphone."
                     else "Ces ${list.size} titres seront supprimés définitivement du téléphone.") +
                         " Android peut vous demander une dernière confirmation."
                 )

@@ -282,12 +282,14 @@ fun VersionsScreen(vm: MainViewModel, nav: Nav, songId: Long?, initial: String) 
     LaunchedEffect(done, songs) {
         val list = done?.list ?: return@LaunchedEffect
         owned = withContext(Dispatchers.Default) {
+            // un remix ou un instrumental ne doit pas passer pour l'original
+            fun kindOf(t: String) = VersionSearch.classify(t, "", "", null)
             val library = songs.map { it to CoverSearch.norm(it.title + " " + it.artist + " " + it.path.substringAfterLast('/')).split(' ').toSet() }
             val m = HashMap<SongVersion, Song>()
             for (v in list) {
                 val words = CoverSearch.norm(v.title + " " + v.artist).split(' ').filter { it.isNotBlank() }
                 if (words.isEmpty()) continue
-                library.firstOrNull { (s, w) -> abs(s.duration - v.durationMs) <= 4000 && w.containsAll(words) }?.let { m[v] = it.first }
+                library.firstOrNull { (s, w) -> abs(s.duration - v.durationMs) <= 4000 && w.containsAll(words) && (kindOf(s.title) == kindOf(v.title) || kindOf(s.path.substringAfterLast('/').substringBeforeLast('.')) == kindOf(v.title)) }?.let { m[v] = it.first }
             }
             m
         }

@@ -53,7 +53,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // appli toujours sombre : icônes claires en haut et en bas de l'écran, même si le téléphone est en thème clair
+        val dark = androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(dark, dark)
         com.thousandlabs.tonedial.update.Updater.autoCheck()
         if (savedInstanceState == null) vm.onShortcut(intent?.action)
         setContent {
