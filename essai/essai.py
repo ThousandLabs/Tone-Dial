@@ -13,6 +13,7 @@ for i,n in enumerate(names):
     mk(n+' un',60+i,64,'Artiste '+n,n+' un'); mk(n+' deux',90+i,64,'Artiste '+n,n+' deux')
 mk('Rap God',363,128,'Eminem','Rap God'); mk('Rap God copie',363,64,'Eminem','Rap God'); mk('Aaa Podcast',1000,48,'Radio','Aaa Podcast')
 sh('adb push m/. /sdcard/Music/'); adb('content call --uri content://media --method scan_volume --arg external_primary'); time.sleep(5)
+adb('settings put global hide_error_dialogs 1'); time.sleep(30)
 sh('adb install -r app/build/outputs/apk/release/app-release.apk')
 for p in ['READ_MEDIA_AUDIO','POST_NOTIFICATIONS']: adb(f'pm grant {P} android.permission.{p}')
 def nodes():
@@ -44,7 +45,7 @@ def pos():
     up=float(adb('cat /proc/uptime').split()[0])*1000
     playing='3' in m[1] or 'PLAYING' in m[1]
     return (int(m[2])+(up-int(m[4]) if playing else 0))/1000,playing
-adb(f'am start -n {P}/.MainActivity'); time.sleep(6)
+adb(f'am start -n {P}/.MainActivity'); time.sleep(8); shot('accueil')
 tap('Essayer gratuitement'); time.sleep(5); shot('titres')
 # défilement rapide
 adb('input swipe 500 1700 500 700 200'); shot('poignee')
